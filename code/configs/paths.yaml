@@ -1,0 +1,34 @@
+# Sample paths for independent workstations. Adjust for your deployment.
+# Individual launch scripts may also define paths or use environment variables.
+windows:
+  project_root: 'C:\Research\QuantPair'
+
+wsl:
+  root: /opt/quantpair
+  venv: /opt/quantpair/.venv
+  builds: /opt/quantpair/builds
+  gpu: rtx4080-16g-sm89
+  pip_index: https://pypi.org/simple
+  hf_endpoint: https://huggingface.co
+  models:
+    qwen25vl_3b: /opt/quantpair/models/Qwen__Qwen2.5-VL-3B-Instruct
+    qwen3vl_4b: /opt/quantpair/models/Qwen__Qwen3-VL-4B-Instruct
+    llava15_7b: /opt/quantpair/models/llava-1.5-7b-hf
+    qwen25vl_7b: /opt/quantpair/models/Qwen__Qwen2.5-VL-7B-Instruct
+    internvl25_8b: /opt/quantpair/models/InternVL2_5-8B
+    clip_b16: /opt/quantpair/models/openai__clip-vit-base-patch16
+    clip_b32: /opt/quantpair/models/openai__clip-vit-base-patch32
+    clip_l14: /opt/quantpair/models/openai__clip-vit-large-patch14
+    vlm_2b: /opt/quantpair/models/Qwen__Qwen3-VL-2B-Instruct
+    laion_g14: null
+
+laptop:
+  root: /opt/quantpair
+  venv: /opt/quantpair/.venv
+  gpu: rtx5080-laptop-16g-sm120
+  models: {}
+
+a100:
+  root: /srv/quantpair
+  venv: /srv/quantpair/.venv
+  gpu: a100-80g

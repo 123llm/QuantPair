@@ -1,0 +1,40 @@
+Export the on-device runtime's own resized image, so H3b can be measured.
+
+The runtime offers no interface for reading back the pixels it feeds its vision
+tower (docs/feasibility.md item 3): the file already carries PPM and BMP writers
+but they sit behind MTMD_DEBUG_FUNCTIONS and nothing calls them. This patch adds
+one call on the Qwen3-VL path, guarded by an environment variable so it is inert
+unless a path is given, and changes no arithmetic: the image written is exactly
+the one handed to append().
+
+Applies to vendor/llama.cpp at the commit recorded in docs/env.md.
+
+--- a/tools/mtmd/mtmd-image.cpp
++++ b/tools/mtmd/mtmd-image.cpp
+@@
+ #include <algorithm>
+ #include <cmath>
+ #include <vector>
++#include <cstdlib>
++#include <fstream>
+ 
+@@ mtmd_image_preproc_out mtmd_image_preprocessor_qwen3vl::resize_to
+     img_tool::resize(img, resized_image, size,
+                         hparams.image_resize_algo,
+                         hparams.image_resize_pad,
+                         hparams.image_pad_color);
++    // Research export, inert unless MTMD_DUMP_RESIZED names a path: write the
++    // 8-bit image exactly as this runtime resized it, so it can be compared
++    // pixel by pixel with the training framework's preprocessing. Additive only.
++    if (const char * dump_path = std::getenv("MTMD_DUMP_RESIZED")) {
++        std::ofstream df(dump_path, std::ios::binary);
++        if (df.is_open()) {
++            const auto ds = resized_image.get_size();
++            df << "P6\n" << ds.width << " " << ds.height << "\n255\n";
++            const auto & db = resized_image.get_ro_buf();
++            df.write(reinterpret_cast<const char *>(db.data()), db.size());
++        }
++    }
+     mtmd_image_preproc_out output;
+     output.append(hparams, resized_image, true);
+     return output;
